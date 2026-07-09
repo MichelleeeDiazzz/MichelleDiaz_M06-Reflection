@@ -1,0 +1,16 @@
+---
+title: "M06-Reflection Essay-Advanced Data Wrangling"
+author: "Michelle Diaz"
+date: July 7, 2026
+format: 
+  html: 
+    toc: true
+    toc-depth: 4
+    number-sections: true
+    code-link: true
+    embed-resources: true
+editor: visual
+execute: 
+  freeze: auto
+---
+

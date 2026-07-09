@@ -1,0 +1,176 @@
+---
+title: "Building the Basket"
+subtitle: "Increasing Online Gift Basket Sales at the CPP Farm Store"
+author: "Michelle Diaz"
+institute: "MSDM, Cal Poly Pomona"
+date: July 7, 2026
+format:
+  revealjs:
+    theme: [default, custom.scss]
+    slide-number: true
+    incremental: true
+    transition: fade
+    toc: false
+    code-fold: false
+    embed-resources: true
+    footer: "MSDM CEP Project | CPP Farm Store"
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+## Table of Contents {.smaller}
+
+::: nonincremental
+1.  Introduction
+    - Problem Statement
+    - Analytics Objective
+    - Importance
+2.  Literature Review
+3.  Methods
+    - Data and Sampling
+    - Data Wrangling
+    - Sample Characteristics
+    - Measures
+    - Analytics Methods
+4.  References
+:::
+
+# Introduction
+
+## Problem Statement
+
+The CPP Farm Store (Kellogg Ranch / AGRIscapes) is a local, community-rooted retailer with a strong in-person presence but **limited online gift basket sales**.
+
+- Customers value the store's specialty, local character
+- Yet the online gift basket experience is underdeveloped
+- The client's priority: grow online sales through a **customizable, build-your-own basket** feature
+
+## One Analytics Objective
+
+::: fragment
+**Understand the online customer journey for gift basket purchases** so the store can identify where potential buyers drop off and how to convert browsing into completed, personalized orders.
+:::
+
+::: fragment
+This objective supports the client's goal of increasing online gift basket revenue.
+:::
+
+## Importance
+
+- Gift baskets are a **high-margin, giftable** product with repeat-purchase potential
+- A smooth online journey can turn one-time buyers into **loyal, returning customers**
+- Strengthens the store's **local/community positioning** in a digital channel
+- Directly serves the client's stated business priority
+
+# Literature Review
+
+## Consumer Behavior Foundations {.smaller}
+
+**Well-established theory relevant to this project:**
+
+- **Customer Journey / Funnel models** (awareness to consideration to purchase to loyalty) frame where buyers engage and drop off
+- **Jobs to Be Done** explains *why* a customer "hires" a gift basket (to express gratitude, celebrate, or treat someone)
+- **Omnichannel retailing** theory supports connecting the online and in-store (pickup) experience
+
+## Assessing the Information {.smaller}
+
+**Is the gathered information adequate to solve the business problem?**
+
+- In-store field visit and competitor benchmarking (e.g., Harry & David, Williams Sonoma) provide qualitative insight into best practices
+- A target persona and perceptual map position the store among local competitors
+- **Gap:** limited quantitative online behavioral data
+
+::: fragment
+**Need for additional analysis:** yes. Behavioral data on the online journey (traffic, drop-off, conversion) would strengthen the recommendations.
+:::
+
+# Methods
+
+## Data and Sampling
+
+## Data and Sampling
+
+- **Unit of analysis:** prospective gift basket customers
+- **Target persona:** local female resident, ages 35 to 65, value-conscious and community-engaged
+- **Sampling approach:** illustrative data used to demonstrate the analytics workflow, pending live store data
+
+*Note: This presentation uses illustrative sample data to demonstrate the analytics workflow. Actual CPP Farm Store data is pending collection.*
+
+## Data Wrangling {.smaller}
+
+Data is read in a code chunk and prepared for analysis. Steps include cleaning channel labels, grouping by acquisition channel, and summarizing customer counts and average order value.
+
+```{r}
+#| echo: true
+library(tidyverse)
+
+set.seed(2025)
+journey <- tibble(
+  channel = sample(
+    c("Social", "Email", "Search", "Direct"),
+    600, replace = TRUE, prob = c(0.35, 0.25, 0.25, 0.15)
+  ),
+  reached_checkout = rbinom(600, 1, prob = 0.45),
+  completed_order = rbinom(600, 1, prob = 0.22),
+  order_value = round(rlnorm(600, meanlog = 4.0, sdlog = 0.4), 2)
+)
+```
+
+## Sample Characteristics
+
+```{r}
+n_customers <- nrow(journey)
+n_channels <- n_length <- length(unique(journey$channel))
+conv_rate <- round(mean(journey$completed_order) * 100, 1)
+```
+
+::: nonincremental
+- This illustrative sample includes **`r n_customers` prospective customers** across **`r n_channels` acquisition channels**.
+- The overall completed-order rate is **`r conv_rate`%**, highlighting the conversion gap the project aims to close.
+:::
+
+## Measures {.smaller}
+
+::: nonincremental
+- **Channel:** how the customer arrived (Social, Email, Search, Direct)
+- **Reached checkout:** did the customer begin the purchase process
+- **Completed order:** did the customer finish the purchase (the key conversion outcome)
+- **Order value:** dollar amount of the completed basket
+:::
+
+## Analytics Methods: Customers by Channel
+
+```{r}
+#| fig-width: 9
+#| fig-height: 4.5
+journey |>
+  count(channel) |>
+  ggplot(aes(x = reorder(channel, n), y = n, fill = channel)) +
+  geom_col(show.legend = FALSE) +
+  coord_flip() +
+  labs(x = NULL, y = "Number of Customers",
+       title = "Prospective Gift Basket Customers by Channel") +
+  theme_minimal(base_size = 16)
+```
+
+## Analytics Methods: Approach {.smaller}
+
+- **Descriptive analysis** of the journey funnel (traffic to checkout to completion) by channel
+- **Conversion-rate comparison** across channels to find the strongest and weakest paths
+- Future work: model **which factors predict a completed order**, guiding where to invest in the online experience
+
+# References {.smaller}
+
+::: nonincremental
+- Lemon, K. N., & Verhoef, P. C. (2016). Understanding customer experience throughout the customer journey. *Journal of Marketing*.
+- Christensen, C. M., et al. (2016). Know your customers' jobs to be done. *Harvard Business Review*.
+- Verhoef, P. C., Kannan, P. K., & Inman, J. J. (2015). From multi-channel retailing to omni-channel retailing. *Journal of Retailing*.
+:::
+
+## Thank You {.center}
+
+**Questions & Discussion**
+
+Michelle Diaz \| MSDM, Cal Poly Pomona
